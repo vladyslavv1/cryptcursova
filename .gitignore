@@ -1,0 +1,9 @@
+# Node.js
+dh-frontend/node_modules/
+dh-frontend/dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

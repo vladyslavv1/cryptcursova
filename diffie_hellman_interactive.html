@@ -1,0 +1,336 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --c-bg:var(--color-background-primary);
+    --c-bg2:var(--color-background-secondary);
+    --c-border:var(--color-border-tertiary);
+    --c-txt:var(--color-text-primary);
+    --c-muted:var(--color-text-secondary);
+    --c-alice:#3B8BD4;
+    --c-alice-l:#E6F1FB;
+    --c-alice-d:#0C447C;
+    --c-bob:#1D9E75;
+    --c-bob-l:#E1F5EE;
+    --c-bob-d:#085041;
+    --c-shared:#BA7517;
+    --c-shared-l:#FAEEDA;
+    --c-shared-d:#633806;
+    --c-public:#534AB7;
+    --c-public-l:#EEEDFE;
+    --c-public-d:#26215C;
+    --c-evil:#A32D2D;
+    --c-evil-l:#FCEBEB;
+    --font-main:'Syne',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  body{font-family:var(--font-main);color:var(--c-txt);background:transparent;padding:0 0 1rem}
+  h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+  .dh-wrap{width:100%;max-width:680px}
+
+  .header{padding:1.2rem 0 0.8rem;border-bottom:0.5px solid var(--c-border);margin-bottom:1rem}
+  .header h1{font-size:15px;font-weight:600;letter-spacing:-0.01em;color:var(--c-txt)}
+  .header p{font-size:12px;color:var(--c-muted);margin-top:3px}
+
+  /* Params row */
+  .params-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+  .param-card{background:var(--c-bg2);border:0.5px solid var(--c-border);border-radius:8px;padding:10px 12px}
+  .param-label{font-size:11px;color:var(--c-muted);margin-bottom:3px;font-family:var(--font-mono)}
+  .param-val{font-size:13px;font-weight:600;font-family:var(--font-mono);color:var(--c-txt);word-break:break-all;line-height:1.4}
+  .param-val.highlight{color:var(--c-public)}
+
+  /* Protocol steps */
+  .steps{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem}
+  .step{border:0.5px solid var(--c-border);border-radius:10px;overflow:hidden;transition:border-color .2s}
+  .step.active{border-color:var(--c-public)}
+  .step-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--c-bg2);cursor:pointer;user-select:none}
+  .step-num{width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid var(--c-border);color:var(--c-muted);transition:all .2s}
+  .step.active .step-num{background:var(--c-public);border-color:var(--c-public);color:#fff}
+  .step.done .step-num{background:var(--c-bob);border-color:var(--c-bob);color:#fff}
+  .step-title{font-size:13px;font-weight:600}
+  .step-body{padding:12px 14px;border-top:0.5px solid var(--c-border);background:var(--c-bg)}
+  .step-body.hidden{display:none}
+
+  /* Two-column party layout */
+  .party-row{display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;margin-bottom:8px}
+  .party-card{border-radius:8px;padding:10px 12px}
+  .party-card.alice{background:var(--c-alice-l);border:0.5px solid var(--c-alice)}
+  .party-card.bob{background:var(--c-bob-l);border:0.5px solid var(--c-bob)}
+  .party-card.shared-a{background:var(--c-shared-l);border:1.5px solid var(--c-shared)}
+  .party-card.shared-b{background:var(--c-shared-l);border:1.5px solid var(--c-shared)}
+  .party-name{font-size:11px;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+  .party-name.alice{color:var(--c-alice-d)}
+  .party-name.bob{color:var(--c-bob-d)}
+  .party-name.shared{color:var(--c-shared-d)}
+  .formula{font-size:12px;color:var(--c-muted);font-family:var(--font-mono);margin-bottom:4px}
+  .key-val{font-size:13px;font-weight:600;font-family:var(--font-mono);color:var(--c-txt);word-break:break-all;line-height:1.4}
+  .key-val.alice-c{color:var(--c-alice-d)}
+  .key-val.bob-c{color:var(--c-bob-d)}
+  .key-val.shared-c{color:var(--c-shared-d)}
+  .key-val.public-c{color:var(--c-public-d)}
+
+  /* Arrow in middle */
+  .arrow-mid{display:flex;align-items:center;justify-content:center;height:100%;padding-top:28px}
+  .arrow-mid svg{width:36px;height:24px}
+
+  /* Match badge */
+  .match-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;margin-top:8px}
+  .match-badge.ok{background:var(--c-bob-l);color:var(--c-bob-d);border:0.5px solid var(--c-bob)}
+  .match-badge.fail{background:var(--c-evil-l);color:var(--c-evil);border:0.5px solid var(--c-evil)}
+
+  /* Info box */
+  .info-box{background:var(--c-public-l);border:0.5px solid var(--c-public);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--c-public-d);margin-top:8px;line-height:1.6}
+  .info-box.warn{background:var(--c-evil-l);border-color:var(--c-evil);color:var(--c-evil)}
+
+  /* Channel viz */
+  .channel{background:var(--c-bg2);border:0.5px dashed var(--c-border);border-radius:8px;padding:10px 12px;margin-top:8px}
+  .channel-title{font-size:11px;color:var(--c-muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .channel-items{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{padding:3px 8px;border-radius:4px;font-size:11px;font-family:var(--font-mono);font-weight:600}
+  .chip.pub{background:var(--c-public-l);color:var(--c-public-d);border:0.5px solid var(--c-public)}
+  .chip.secret{background:var(--c-shared-l);color:var(--c-shared-d);border:0.5px solid var(--c-shared);text-decoration:line-through;opacity:.6}
+
+  /* Controls */
+  .controls{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+  button{font-family:var(--font-main);font-size:12px;font-weight:600;padding:7px 14px;border-radius:6px;border:0.5px solid var(--c-border);background:var(--c-bg2);color:var(--c-txt);cursor:pointer;transition:background .15s}
+  button:hover{background:var(--c-bg)}
+  button.primary{background:var(--c-public);border-color:var(--c-public);color:#fff}
+  button.primary:hover{opacity:.9}
+
+  /* Step nav dots */
+  .step-nav{display:flex;gap:5px;align-items:center;margin-left:auto}
+  .step-dot{width:6px;height:6px;border-radius:50%;background:var(--c-border);transition:background .2s}
+  .step-dot.on{background:var(--c-public)}
+  .step-dot.done{background:var(--c-bob)}
+
+  /* Math proof */
+  .math-proof{background:var(--c-bg2);border:0.5px solid var(--c-border);border-radius:8px;padding:12px;font-family:var(--font-mono);font-size:12px;line-height:2;color:var(--c-muted)}
+  .math-proof .eq{color:var(--c-txt);font-weight:600}
+  .math-proof .comment{color:var(--c-muted);font-size:11px}
+
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .fade{animation:fadeIn .25s ease}
+</style>
+
+<h2 class="sr-only">Інтерактивна демонстрація протоколу Діффі-Хеллмана: покрокова симуляція генерації та обміну сеансовими ключами між Алісою та Бобом</h2>
+<div class="dh-wrap">
+
+  <div class="header">
+    <h1>Протокол Діффі-Хеллмана — інтерактивна демонстрація</h1>
+    <p>Покроковий обмін сеансовими ключами &nbsp;·&nbsp; Без передачі секрету по мережі</p>
+  </div>
+
+  <div class="controls">
+    <button class="primary" onclick="regenerate()"><i class="ti ti-refresh" aria-hidden="true"></i> Нові ключі</button>
+    <button onclick="goStep(currentStep-1)" id="btn-prev" disabled>← Назад</button>
+    <button onclick="goStep(currentStep+1)" id="btn-next">Далі →</button>
+    <div class="step-nav" id="step-nav"></div>
+  </div>
+
+  <div class="params-row" id="params-row"></div>
+  <div class="steps" id="steps-wrap"></div>
+</div>
+
+<script>
+const BITS = 16;
+function randBits(b){return Math.floor(Math.random()*(2**(b-1)))+(2**(b-1));}
+function isPrime(n){if(n<2)return false;if(n<4)return true;if(n%2===0||n%3===0)return false;for(let i=5;i*i<=n;i+=6)if(n%i===0||n%(i+2)===0)return false;return true;}
+function modpow(b,e,m){let r=1n;b=BigInt(b)%BigInt(m);e=BigInt(e);m=BigInt(m);while(e>0n){if(e%2n===1n)r=r*b%m;e=e>>1n;b=b*b%m;}return Number(r);}
+function genPrime(bits){let n=randBits(bits);if(n%2===0)n++;while(!isPrime(n))n+=2;return n;}
+function primitiveRoot(p){const phi=p-1;const factors=[2,phi/2].filter(f=>Number.isInteger(f));for(let g=2;g<p;g++){if(factors.every(f=>modpow(g,phi/f,p)!==1))return g;}return 2;}
+function fmt(n){const s=String(n);return s.length>10?s.slice(0,6)+'…'+s.slice(-4):s;}
+
+let DH={};
+let currentStep=0;
+const TOTAL_STEPS=5;
+
+function generate(){
+  const p=genPrime(BITS);
+  const g=primitiveRoot(p);
+  const a=2+Math.floor(Math.random()*(p-4));
+  const b=2+Math.floor(Math.random()*(p-4));
+  const A=modpow(g,a,p);
+  const B=modpow(g,b,p);
+  const Ka=modpow(B,a,p);
+  const Kb=modpow(A,b,p);
+  DH={p,g,a,b,A,B,Ka,Kb,match:Ka===Kb};
+}
+
+function regenerate(){generate();currentStep=0;render();}
+
+const stepDefs=[
+  {
+    title:'Спільні параметри (p, g)',
+    render:()=>`
+      <div class="party-row">
+        <div class="party-card alice">
+          <div class="party-name alice">Аліса</div>
+          <div class="formula">отримує p, g</div>
+          <div class="key-val">p = ${DH.p}</div>
+          <div class="key-val">g = ${DH.g}</div>
+        </div>
+        <div class="arrow-mid"><svg viewBox="0 0 36 24" fill="none"><path d="M4 12h28M24 6l8 6-8 6M12 6L4 12l8 6" stroke="var(--c-public)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="party-card bob">
+          <div class="party-name bob">Боб</div>
+          <div class="formula">отримує p, g</div>
+          <div class="key-val">p = ${DH.p}</div>
+          <div class="key-val">g = ${DH.g}</div>
+        </div>
+      </div>
+      <div class="info-box">p — велике просте число, g — первісний корінь mod p. Обидва параметри <b>відкриті</b> і передаються публічно.</div>
+    `
+  },
+  {
+    title:'Приватні ключі (a, b)',
+    render:()=>`
+      <div class="party-row">
+        <div class="party-card alice">
+          <div class="party-name alice">Аліса</div>
+          <div class="formula">обирає секретне a</div>
+          <div class="key-val alice-c">a = ${DH.a}</div>
+        </div>
+        <div class="arrow-mid" style="padding-top:28px">
+          <svg viewBox="0 0 36 24" fill="none" width="28"><path d="M18 4v16M18 4L13 9M18 4L23 9" stroke="var(--c-evil)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="20" x2="32" y2="20" stroke="var(--c-evil)" stroke-width="1" stroke-dasharray="3 2"/></svg>
+        </div>
+        <div class="party-card bob">
+          <div class="party-name bob">Боб</div>
+          <div class="formula">обирає секретне b</div>
+          <div class="key-val bob-c">b = ${DH.b}</div>
+        </div>
+      </div>
+      <div class="info-box warn"><i class="ti ti-lock" aria-hidden="true"></i> Приватні ключі <b>ніколи не передаються</b> по мережі. Кожна сторона зберігає своє число у таємниці.</div>
+    `
+  },
+  {
+    title:'Відкриті ключі A = gᵃ mod p,  B = gᵇ mod p',
+    render:()=>`
+      <div class="party-row">
+        <div class="party-card alice">
+          <div class="party-name alice">Аліса</div>
+          <div class="formula">A = g<sup>a</sup> mod p = ${DH.g}<sup>${DH.a}</sup> mod ${DH.p}</div>
+          <div class="key-val public-c">A = ${DH.A}</div>
+        </div>
+        <div class="arrow-mid"></div>
+        <div class="party-card bob">
+          <div class="party-name bob">Боб</div>
+          <div class="formula">B = g<sup>b</sup> mod p = ${DH.g}<sup>${DH.b}</sup> mod ${DH.p}</div>
+          <div class="key-val public-c">B = ${DH.B}</div>
+        </div>
+      </div>
+      <div class="info-box">Відкриті ключі обчислені. Знаючи A і p, знайти a — це задача дискретного логарифму, яка є обчислювально складною.</div>
+    `
+  },
+  {
+    title:'Обмін відкритими ключами',
+    render:()=>`
+      <div class="party-row">
+        <div class="party-card alice">
+          <div class="party-name alice">Аліса → надсилає</div>
+          <div class="key-val public-c">A = ${DH.A}</div>
+        </div>
+        <div class="arrow-mid"><svg viewBox="0 0 36 24" fill="none"><path d="M4 8h28M24 4l8 4-8 4" stroke="var(--c-alice)" stroke-width="1.5" stroke-linecap="round"/><path d="M32 16H4M12 12l-8 4 8 4" stroke="var(--c-bob)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div class="party-card bob">
+          <div class="party-name bob">Боб → надсилає</div>
+          <div class="key-val public-c">B = ${DH.B}</div>
+        </div>
+      </div>
+      <div class="channel">
+        <div class="channel-title"><i class="ti ti-wifi" aria-hidden="true"></i> Відкритий канал (видно всім)</div>
+        <div class="channel-items">
+          <span class="chip pub">p = ${DH.p}</span>
+          <span class="chip pub">g = ${DH.g}</span>
+          <span class="chip pub">A = ${DH.A}</span>
+          <span class="chip pub">B = ${DH.B}</span>
+          <span class="chip secret">a = ???</span>
+          <span class="chip secret">b = ???</span>
+        </div>
+      </div>
+      <div class="info-box" style="margin-top:6px">Зловмисник бачить p, g, A, B — але відновити a або b за ними практично неможливо для великих p.</div>
+    `
+  },
+  {
+    title:'Спільний сесійний ключ K',
+    render:()=>`
+      <div class="party-row">
+        <div class="party-card ${DH.match?'shared-a':''}">
+          <div class="party-name shared">Аліса обчислює</div>
+          <div class="formula">K = B<sup>a</sup> mod p = ${DH.B}<sup>${DH.a}</sup> mod ${DH.p}</div>
+          <div class="key-val shared-c">K = ${DH.Ka}</div>
+        </div>
+        <div class="arrow-mid" style="padding-top:28px">
+          <svg viewBox="0 0 36 24" fill="none" width="28">
+            ${DH.match
+              ?'<path d="M6 12l7 7L30 5" stroke="var(--c-bob)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+              :'<path d="M6 6l24 12M30 6L6 18" stroke="var(--c-evil)" stroke-width="2" stroke-linecap="round"/>'}
+          </svg>
+        </div>
+        <div class="party-card ${DH.match?'shared-b':''}">
+          <div class="party-name shared">Боб обчислює</div>
+          <div class="formula">K = A<sup>b</sup> mod p = ${DH.A}<sup>${DH.b}</sup> mod ${DH.p}</div>
+          <div class="key-val shared-c">K = ${DH.Kb}</div>
+        </div>
+      </div>
+      <div class="match-badge ${DH.match?'ok':'fail'}">
+        <i class="ti ${DH.match?'ti-check':'ti-x'}" aria-hidden="true"></i>
+        ${DH.match?'Ключі збігаються! Сесія захищена.':'Помилка: ключі не збіглися.'}
+      </div>
+      <div class="math-proof" style="margin-top:10px">
+        <span class="eq">Аліса:&nbsp;</span>K = B<sup>a</sup> mod p = (g<sup>b</sup>)<sup>a</sup> mod p = g<sup>ab</sup> mod p<br>
+        <span class="eq">Боб:&nbsp;&nbsp;</span>K = A<sup>b</sup> mod p = (g<sup>a</sup>)<sup>b</sup> mod p = g<sup>ab</sup> mod p<br>
+        <span class="comment">→ Однаковий результат g<sup>ab</sup> mod p без передачі спільного секрету</span>
+      </div>
+    `
+  }
+];
+
+function renderParams(){
+  document.getElementById('params-row').innerHTML=`
+    <div class="param-card">
+      <div class="param-label">p — просте число</div>
+      <div class="param-val highlight">${DH.p}</div>
+    </div>
+    <div class="param-card">
+      <div class="param-label">g — первісний корінь mod p</div>
+      <div class="param-val highlight">${DH.g}</div>
+    </div>
+  `;
+}
+
+function renderSteps(){
+  const wrap=document.getElementById('steps-wrap');
+  wrap.innerHTML='';
+  stepDefs.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='step'+(i===currentStep?' active':i<currentStep?' done':'');
+    div.innerHTML=`
+      <div class="step-header" onclick="goStep(${i})">
+        <div class="step-num">${i<currentStep?'<i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i>':i+1}</div>
+        <div class="step-title">${s.title}</div>
+      </div>
+      <div class="step-body${i===currentStep?'':' hidden'} fade">${i<=currentStep?s.render():''}</div>
+    `;
+    wrap.appendChild(div);
+  });
+  renderNav();
+  document.getElementById('btn-prev').disabled=currentStep===0;
+  document.getElementById('btn-next').disabled=currentStep===TOTAL_STEPS-1;
+}
+
+function renderNav(){
+  document.getElementById('step-nav').innerHTML=
+    Array.from({length:TOTAL_STEPS},(_,i)=>
+      `<div class="step-dot${i===currentStep?' on':i<currentStep?' done':''}"></div>`
+    ).join('');
+}
+
+function goStep(i){
+  if(i<0||i>=TOTAL_STEPS)return;
+  currentStep=i;renderSteps();
+}
+
+function render(){renderParams();renderSteps();}
+
+generate();render();
+</script>
